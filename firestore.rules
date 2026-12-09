@@ -1,0 +1,133 @@
+rules_version = '2';
+
+// Reglas de seguridad de Bocado.
+// Todo lo que no se permite aquí abajo queda prohibido por defecto.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function iniciada() {
+      return request.auth != null;
+    }
+
+    function esTexto(valor, maximo) {
+      return valor is string && valor.size() <= maximo;
+    }
+
+    function restauranteExiste(restauranteId) {
+      return exists(/databases/$(database)/documents/restaurantes/$(restauranteId));
+    }
+
+    // ---------------------------------------------------------------
+    // usuarios/{uid}: perfil público. El ID es el uid de Firebase Auth.
+    // No se guarda el correo ni ningún dato privado.
+    // ---------------------------------------------------------------
+    function perfilValido() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nombreUsuario', 'nombre', 'biografia', 'creadoEn'])
+        && d.keys().hasAll(['nombreUsuario', 'nombre', 'biografia', 'creadoEn'])
+        && d.nombreUsuario is string
+        && d.nombreUsuario.size() >= 1
+        && d.nombreUsuario.size() <= 30
+        && esTexto(d.nombre, 50)
+        && esTexto(d.biografia, 200);
+    }
+
+    match /usuarios/{uid} {
+      allow read: if iniciada();
+
+      // Solo se puede crear el perfil propio.
+      allow create: if iniciada()
+        && uid == request.auth.uid
+        && perfilValido()
+        && request.resource.data.creadoEn == request.time;
+
+      // Solo se puede editar el perfil propio; el nombre de usuario y la fecha no cambian.
+      allow update: if iniciada()
+        && uid == request.auth.uid
+        && perfilValido()
+        && request.resource.data.nombreUsuario == resource.data.nombreUsuario
+        && request.resource.data.creadoEn == resource.data.creadoEn;
+
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // restaurantes/{id}: catálogo. Solo lectura. Lo administras tú
+    // desde la consola de Firebase (la consola no pasa por estas reglas).
+    // ---------------------------------------------------------------
+    match /restaurantes/{restauranteId} {
+      allow read: if iniciada();
+      allow write: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // opiniones/{restauranteId_uid}: una por usuario y restaurante.
+    // ---------------------------------------------------------------
+    function opinionValida() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['restauranteId', 'uid', 'autorNombreUsuario', 'estrellas',
+                               'comentario', 'creadoEn', 'actualizadoEn'])
+        && d.keys().hasAll(['restauranteId', 'uid', 'autorNombreUsuario', 'estrellas',
+                            'creadoEn', 'actualizadoEn'])
+        && d.restauranteId is string
+        && d.uid == request.auth.uid
+        && d.estrellas is int
+        && d.estrellas >= 1
+        && d.estrellas <= 5
+        && (!('comentario' in d) || esTexto(d.comentario, 500))
+        // El nombre mostrado debe ser el del perfil real del autor.
+        && d.autorNombreUsuario ==
+           get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.nombreUsuario;
+    }
+
+    match /opiniones/{opinionId} {
+      allow read: if iniciada();
+
+      allow create: if iniciada()
+        && opinionValida()
+        && opinionId == request.resource.data.restauranteId + '_' + request.auth.uid
+        && restauranteExiste(request.resource.data.restauranteId)
+        && request.resource.data.creadoEn == request.time
+        && request.resource.data.actualizadoEn == request.time;
+
+      // Solo el autor puede editarla; no puede cambiar restaurante, autor ni fecha de creación.
+      allow update: if iniciada()
+        && resource.data.uid == request.auth.uid
+        && opinionValida()
+        && request.resource.data.restauranteId == resource.data.restauranteId
+        && request.resource.data.creadoEn == resource.data.creadoEn
+        && request.resource.data.actualizadoEn == request.time;
+
+      allow delete: if iniciada()
+        && resource.data.uid == request.auth.uid;
+    }
+
+    // ---------------------------------------------------------------
+    // favoritos/{uid_restauranteId}: privados de cada usuario.
+    // ---------------------------------------------------------------
+    function esFavoritoPropio(favoritoId) {
+      return favoritoId.matches('^' + request.auth.uid + '_.+$');
+    }
+
+    match /favoritos/{favoritoId} {
+      allow get: if iniciada() && esFavoritoPropio(favoritoId);
+
+      // Las consultas solo pueden pedir los favoritos del propio usuario.
+      allow list: if iniciada() && resource.data.uid == request.auth.uid;
+
+      allow create: if iniciada()
+        && esFavoritoPropio(favoritoId)
+        && request.resource.data.keys().hasOnly(['uid', 'restauranteId', 'creadoEn'])
+        && request.resource.data.keys().hasAll(['uid', 'restauranteId', 'creadoEn'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.restauranteId is string
+        && favoritoId == request.auth.uid + '_' + request.resource.data.restauranteId
+        && restauranteExiste(request.resource.data.restauranteId)
+        && request.resource.data.creadoEn == request.time;
+
+      allow update: if false;
+
+      allow delete: if iniciada() && esFavoritoPropio(favoritoId);
+    }
+  }
+}

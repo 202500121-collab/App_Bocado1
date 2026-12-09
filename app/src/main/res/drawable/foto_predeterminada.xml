@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Imagen que se muestra cuando un restaurante no tiene fotografía. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="400dp"
+    android:height="300dp"
+    android:viewportWidth="400"
+    android:viewportHeight="300">
+    <path
+        android:fillColor="#ECE8DD"
+        android:pathData="M0,0h400v300h-400z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M200,150m-72,0a72,72 0,1 1,144 0a72,72 0,1 1,-144 0" />
+    <path
+        android:fillColor="#193D32"
+        android:pathData="M200,150m-48,0a48,48 0,1 1,96 0a48,48 0,1 1,-96 0" />
+    <path
+        android:fillColor="#E98769"
+        android:pathData="M200,150m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0" />
+</vector>

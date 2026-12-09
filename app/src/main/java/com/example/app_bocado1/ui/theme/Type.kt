@@ -1,22 +1,10 @@
 package com.example.app_bocado1.ui.theme
 
 import androidx.compose.material3.Typography
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import com.example.app_bocado1.R
-
-val Typography = Typography(
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
-    )
-)
 
 // Tipografía de Bocado (DM Sans)
 val BocadoFuente = FontFamily(
@@ -24,4 +12,25 @@ val BocadoFuente = FontFamily(
     Font(R.font.dm_sans_medium, FontWeight.Medium),
     Font(R.font.dm_sans_semibold, FontWeight.SemiBold),
     Font(R.font.dm_sans_bold, FontWeight.Bold)
+)
+
+private val Base = Typography()
+
+// Todos los estilos de Material usan DM Sans.
+val Typography = Typography(
+    displayLarge = Base.displayLarge.copy(fontFamily = BocadoFuente),
+    displayMedium = Base.displayMedium.copy(fontFamily = BocadoFuente),
+    displaySmall = Base.displaySmall.copy(fontFamily = BocadoFuente),
+    headlineLarge = Base.headlineLarge.copy(fontFamily = BocadoFuente),
+    headlineMedium = Base.headlineMedium.copy(fontFamily = BocadoFuente),
+    headlineSmall = Base.headlineSmall.copy(fontFamily = BocadoFuente),
+    titleLarge = Base.titleLarge.copy(fontFamily = BocadoFuente),
+    titleMedium = Base.titleMedium.copy(fontFamily = BocadoFuente),
+    titleSmall = Base.titleSmall.copy(fontFamily = BocadoFuente),
+    bodyLarge = Base.bodyLarge.copy(fontFamily = BocadoFuente),
+    bodyMedium = Base.bodyMedium.copy(fontFamily = BocadoFuente),
+    bodySmall = Base.bodySmall.copy(fontFamily = BocadoFuente),
+    labelLarge = Base.labelLarge.copy(fontFamily = BocadoFuente),
+    labelMedium = Base.labelMedium.copy(fontFamily = BocadoFuente),
+    labelSmall = Base.labelSmall.copy(fontFamily = BocadoFuente)
 )

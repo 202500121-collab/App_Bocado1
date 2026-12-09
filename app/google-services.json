@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "116045200283",
+    "project_id": "bocado-faf2f",
+    "storage_bucket": "bocado-faf2f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:116045200283:android:5c066c5a46c04da636bf3e",
+        "android_client_info": {
+          "package_name": "com.example.app_bocado1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBOd3k_G_ndFKJ2y_7DTiZOjjctJ3Qfrfw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

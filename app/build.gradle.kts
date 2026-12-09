@@ -2,6 +2,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -50,14 +51,16 @@ dependencies {
     // Iconos de Material
     implementation("androidx.compose.material:material-icons-extended")
 
-    // BCrypt
-    implementation("org.mindrot:jbcrypt:0.4")
+    // Navegación entre pantallas
+    implementation(libs.androidx.navigation.compose)
 
-    // Conexión con API REST
-    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    // ViewModel para Compose
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
 
-    // Conversión de JSON a objetos Kotlin
-    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+    // Firebase (las versiones las controla el BoM)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
 
     // Pruebas unitarias
     testImplementation(libs.junit)
