@@ -1,5 +1,12 @@
 package com.example.app_bocado1
 
+import com.example.app_bocado1.ui.theme.BocadoCrema
+import com.example.app_bocado1.ui.theme.BocadoFuente
+import com.example.app_bocado1.ui.theme.BocadoGris
+import com.example.app_bocado1.ui.theme.BocadoVerde
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
@@ -51,62 +58,61 @@ fun PantallaLogin(
 
         Text(
             text = "¡Qué bueno tenerte de vuelta!",
-            fontSize = 18.sp,
-            color = Color(0xFF555555)
+            fontFamily = BocadoFuente,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 20.sp,
+            color = BocadoVerde
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
             text = "Inicia sesión para continuar",
+            fontFamily = BocadoFuente,
             fontSize = 14.sp,
-            color = Color(0xFF888888)
+            color = BocadoGris
         )
 
         Spacer(modifier = Modifier.height(28.dp))
 
-        OutlinedTextField(
-            value = correo,
-            onValueChange = { correo = it; mensajeError = "" },
-            label = { Text("Correo electrónico") },
-            singleLine = true,
+        CampoBocado(
+            valor = correo,
+            onValorChange = {
+                correo = it
+                mensajeError = ""
+            },
+            placeholder = "Correo electrónico",
+            iconoInicial = Icons.Outlined.Email,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Email
-            ),
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color(0xFF315C42),
-                focusedLabelColor = Color(0xFF315C42)
             )
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it; mensajeError = "" },
-            label = { Text("Contraseña") },
-            singleLine = true,
+        CampoBocado(
+            valor = password,
+            onValorChange = {
+                password = it
+                mensajeError = ""
+            },
+            placeholder = "Contraseña",
+            iconoInicial = Icons.Outlined.Lock,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password
-            ),
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color(0xFF315C42),
-                focusedLabelColor = Color(0xFF315C42)
             )
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Button(
+        BotonPrincipalBocado(
+            texto = if (cargando) "Verificando..." else "Iniciar sesión",
+            enabled = !cargando,
             onClick = {
                 if (correo.isBlank() || password.isBlank()) {
                     mensajeError = "Completa todos los campos"
-                    return@Button
+                    return@BotonPrincipalBocado
                 }
 
                 scope.launch {
@@ -129,21 +135,8 @@ fun PantallaLogin(
                         mensajeError = "Correo o contraseña incorrectos"
                     }
                 }
-            },
-            enabled = !cargando,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(55.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF315C42)
-            )
-        ) {
-            Text(
-                text = if (cargando) "Verificando..." else "Iniciar sesión",
-                fontSize = 16.sp
-            )
-        }
+            }
+        )
 
         if (mensajeError.isNotEmpty()) {
             Spacer(modifier = Modifier.height(12.dp))
@@ -159,7 +152,7 @@ fun PantallaLogin(
                 color = Color(0xFF555555),
                 fontSize = 14.sp
             )
-            TextButton(onClick = irARegistro) {
+            TextButton(onClick = { irARegistro() }) {
                 Text(
                     text = "Regístrate",
                     color = Color(0xFF315C42),
@@ -170,7 +163,10 @@ fun PantallaLogin(
     }
 }
 @Composable
-fun PantallaRegistro(onRegistroCorrecto: (Usuario) -> Unit, volverLogin: () -> Unit) {
+fun PantallaRegistro(
+    onRegistroCorrecto: (Usuario) -> Unit,
+    volverLogin: () -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var usuario by remember { mutableStateOf("") }
@@ -189,12 +185,7 @@ fun PantallaRegistro(onRegistroCorrecto: (Usuario) -> Unit, volverLogin: () -> U
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(
-            text = "bocado",
-            fontSize = 42.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF315C42)
-        )
+        BocadoLogo()
 
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -357,14 +348,21 @@ fun PantallaRegistro(onRegistroCorrecto: (Usuario) -> Unit, volverLogin: () -> U
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "¿Ya tienes cuenta?",
-                color = Color(0xFF555555),
+                text = "¿No tienes una cuenta?",
+                color = BocadoGris,
+                fontFamily = BocadoFuente,
                 fontSize = 14.sp
             )
-            TextButton(onClick = volverLogin) {
+
+            TextButton(
+                onClick = {
+                    volverLogin()
+                }
+            ) {
                 Text(
-                    text = "Inicia sesión",
-                    color = Color(0xFF315C42),
+                    text = "Regístrate",
+                    color = BocadoVerde,
+                    fontFamily = BocadoFuente,
                     fontWeight = FontWeight.Bold
                 )
             }
